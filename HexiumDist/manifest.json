@@ -1,0 +1,9 @@
+{
+    "name": "StabbyMcStabface",
+    "version_number": "0.1.0",
+    "website_url": "https://ravenirongames.com/",
+    "description": "Wielding Done Right. Dual wield any two melee weapons, hold two-handers in one hand or one-handers in two, throw bombs from your off hand, use doors with the hammer out, draw bows and reload crossbows faster. Server-synced.",
+    "dependencies": [
+        "denikson-BepInExPack_Valheim-5.4.2360"
+    ]
+}

@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>StabbyMcStabface</AssemblyName>
+    <RootNamespace>StabbyMcStabface</RootNamespace>
+    <Version>0.1.0</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <!-- PathMap covers the project, ../libs-Tools and the NuGet root, so the shipped PDB holds no home paths. -->
+    <PathMap>$(MSBuildProjectDirectory)=StabbyMcStabface,$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../libs-Tools'))=libs-Tools,$(NuGetPackageRoot)=nuget/</PathMap>
+    <!-- Studio rule (owner, 2026-11-20): the package ships the PDB that matches the DLL. SourceLink off: it embeds the home path. -->
+    <DebugType>portable</DebugType>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <!-- CS8632: ServerSync.cs carries nullable annotations and is compiled in with nullable off. -->
+    <NoWarn>CS8632</NoWarn>
+    <DefaultItemExcludes>$(DefaultItemExcludes);HexiumDist/**;icons/**;tools/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <!-- Every reference comes from the shared libs-Tools set (Valheim 1.0.31); nothing is copied into the output. -->
+  <PropertyGroup>
+    <LibsTools Condition="'$(LibsTools)' == '' And Exists('$(MSBuildProjectDirectory)/../libs-Tools/assembly_valheim.dll')">$(MSBuildProjectDirectory)/../libs-Tools</LibsTools>
+    <LibsTools Condition="'$(LibsTools)' == ''">$(HOME)/WubarrkCODING/libs-Tools</LibsTools>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared source, compiled in (the house standard): ServerSync makes the server's settings win (StabbySync.cs). -->
+    <Compile Include="$(LibsTools)/ServerSync.cs" Link="libs-Tools/ServerSync.cs" />
+    <Reference Include="0Harmony"><HintPath>$(LibsTools)/0Harmony.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(LibsTools)/BepInEx.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(LibsTools)/assembly_valheim.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(LibsTools)/assembly_utils.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="assembly_guiutils"><HintPath>$(LibsTools)/assembly_guiutils.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Splatform"><HintPath>$(LibsTools)/Splatform.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LibsTools)/UnityEngine.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LibsTools)/UnityEngine.CoreModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(LibsTools)/UnityEngine.PhysicsModule.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(LibsTools)/UnityEngine.UI.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(LibsTools)/Unity.TextMeshPro.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(LibsTools)/netstandard.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="CheckLibsTools" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(LibsTools)/assembly_valheim.dll')" Text="libs-Tools not found at '$(LibsTools)'. Pass -p:LibsTools=..." />
+  </Target>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <!-- Stage the DLL and its PDB for the release package. -->
+    <MakeDir Directories="$(ProjectDir)HexiumDist/plugins/StabbyMcStabface" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ProjectDir)HexiumDist/plugins/StabbyMcStabface" />
+  </Target>
+
+</Project>

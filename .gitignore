@@ -1,0 +1,18 @@
+# Game and framework assemblies are referenced from libs-Tools, never copied here.
+bin/
+obj/
+HexiumDist/plugins/
+*.zip
+*.zip.tmp
+
+.vs/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+__pycache__/
+
+# local working notes and test records, not for the public repository
+STATUS.md
+DESIGN-CHECK.tsv
