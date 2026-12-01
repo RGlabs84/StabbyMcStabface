@@ -3,7 +3,7 @@
 # 🗡️ StabbyMcStabface
 
 ![ᛏ STABBYMCSTABFACE · A WEAPON IN EVERY HAND](https://img.shields.io/badge/STABBYMCSTABFACE-A_WEAPON_IN_EVERY_HAND-a04a12?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxM1YxTTEgNUw1IDFMOSA1IiBmaWxsPSJub25lIiBzdHJva2U9IiNjYTliN2MiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D)
-![VERSION · 0.1.0](https://img.shields.io/badge/VERSION-0.1.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.1.1](https://img.shields.io/badge/VERSION-0.1.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![CLIENT + SERVER · REQUIRED ON BOTH](https://img.shields.io/badge/CLIENT_%2B_SERVER-REQUIRED_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚔️ **Any two** | 🤲 **I** | 💣 **Off hand** | 🔒 **Locked** |
@@ -20,16 +20,15 @@ Every move is a vanilla move, borrowed from a vanilla weapon. Every trade-off is
 
 ---
 
-![ᛞ NEW IN 0.1.0 · FIRST BLOOD](https://img.shields.io/badge/NEW_IN_0.1.0-FIRST_BLOOD-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.1.1 · POINT FIRST](https://img.shields.io/badge/NEW_IN_0.1.1-POINT_FIRST-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
-**The first release: a whole new way to fill your hands.**
+**Polearms now lead with the right end.**
 
 | You | It |
 |---|---|
-| **equip a second melee weapon** | goes to your off hand |
-| **press I** | switches between one-hand and two-hand grip |
-| **press Left Alt** | swaps the two weapons |
-| **pull out the hammer** | still lets you open doors |
+| **hold a spear in two hands** | swings point first, both hands on the shaft |
+| **hold an atgeir in one hand** | swings blade first, alone or beside a shield, torch or bomb |
+| **watch another player do it** | looks the same on your screen |
 
 ---
 

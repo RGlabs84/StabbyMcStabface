@@ -40,10 +40,16 @@ namespace StabbyMcStabface
             && item.m_shared.m_attack.m_consumeItem
             && !IsExcluded(item);
 
-        internal static Family FamilyOf(ItemDrop.ItemData item)
+        internal static Family FamilyOf(ItemDrop.ItemData item) =>
+            item == null ? Family.None : FamilyOf(item.m_shared, PrefabName(item));
+
+        /// <summary>
+        /// The same, from shared data and a prefab name: an ItemDrop prefab's own m_itemData has no m_dropPrefab, so a
+        /// prefab looked up by hash (what other players' looks go by) must pass its name.
+        /// </summary>
+        internal static Family FamilyOf(ItemDrop.ItemData.SharedData s, string prefabName)
         {
-            if (item == null) return Family.None;
-            var s = item.m_shared;
+            if (s == null) return Family.None;
             bool two = s.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon;
             if (!two && s.m_itemType != ItemDrop.ItemData.ItemType.OneHandedWeapon) return Family.None;
             var a = s.m_attack;
@@ -52,8 +58,8 @@ namespace StabbyMcStabface
             if (a.m_attackType != Attack.AttackType.Horizontal && a.m_attackType != Attack.AttackType.Vertical && a.m_attackType != Attack.AttackType.Area)
                 return Family.None;
             // A weapon that is already a pair (dual axes, paired knives) stays as it is.
-            if (IsPaired(item)) return Family.None;
-            if (IsExcluded(item)) return Family.None;
+            if (IsPaired(s)) return Family.None;
+            if (prefabName == null || StabbyConfig.IsExcluded(prefabName)) return Family.None;
 
             switch (s.m_skillType)
             {
@@ -68,9 +74,9 @@ namespace StabbyMcStabface
             }
         }
 
-        private static bool IsPaired(ItemDrop.ItemData item) =>
-            item.m_shared.m_animationState == ItemDrop.ItemData.AnimationState.DualAxes
-            || item.m_shared.m_attack.m_attackAnimation.StartsWith("dual", StringComparison.OrdinalIgnoreCase);
+        private static bool IsPaired(ItemDrop.ItemData.SharedData s) =>
+            s.m_animationState == ItemDrop.ItemData.AnimationState.DualAxes
+            || s.m_attack.m_attackAnimation.StartsWith("dual", StringComparison.OrdinalIgnoreCase);
 
         internal static bool IsMelee(ItemDrop.ItemData item) => FamilyOf(item) != Family.None;
 

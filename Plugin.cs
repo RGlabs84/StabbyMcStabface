@@ -13,7 +13,7 @@ namespace StabbyMcStabface
     {
         public const string Guid = "wubarrk.stabbymcstabface";
         public const string Name = "StabbyMcStabface";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         internal const string DualWielderGuid = "RustyMods.DualWielder";
 

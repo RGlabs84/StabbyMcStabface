@@ -177,7 +177,8 @@ def main(argv):
         os.makedirs(out_dir, exist_ok=True)
 
     # -B: no __pycache__ from readme_gen.py in the project
-    forge = [sys.executable, "-I", "-B", FORGE, os.path.join(ROOT, "README.src.md"), os.path.join(HEX, "README.md"),
+    # -X utf8: on Windows a piped console is cp1252, and the forge prints runes
+    forge = [sys.executable, "-I", "-B", "-X", "utf8", FORGE, os.path.join(ROOT, "README.src.md"), os.path.join(HEX, "README.md"),
              "--code-root", ROOT] + (["--check-badges"] if "--check-badges" in argv else [])
     if subprocess.run(forge).returncode != 0:
         print("NOT FOLDING - the README did not forge")

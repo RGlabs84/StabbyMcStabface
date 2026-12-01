@@ -63,6 +63,23 @@ namespace StabbyAutoTest
             if (float.TryParse(Environment.GetEnvironmentVariable("STABBY_AUTOTEST_TIMEOUT") ?? "", NumberStyles.Float, IC, out float t) && t > 60f)
                 timeoutSeconds = t;
 
+            // Windows has no throwaway HOME: the saves go to a folder of the test's own, or the driver does not run at all,
+            // so it can never write its character and world into the user's real save folder. -savedir is server-only.
+            string saveDir = Environment.GetEnvironmentVariable("STABBY_AUTOTEST_SAVEDIR");
+            if (!string.IsNullOrEmpty(saveDir))
+            {
+                Directory.CreateDirectory(saveDir);
+                Utils.SetSaveDataPath(saveDir);
+                Log("saves go to " + saveDir);
+            }
+            else if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+            {
+                Logger.LogError("StabbyAutoTest: STABBY_AUTOTEST_SAVEDIR is not set on Windows; refusing to run against the real saves");
+                File.WriteAllText(Path.Combine(Out, "done.txt"), "SETUP ERROR - STABBY_AUTOTEST_SAVEDIR not set\n");
+                Application.Quit();
+                return;
+            }
+
             ErrorWatch.Install();
             H = new Harmony("wubarrk.stabbyautotest");
             InstallRig();

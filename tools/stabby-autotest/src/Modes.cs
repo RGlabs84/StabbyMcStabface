@@ -77,6 +77,7 @@ namespace StabbyAutoTest
                 ("M", "eating: the off hand does not attack", PhaseEating),
                 ("C", "dual combos: hands, numbers, hits", PhaseDual),
                 ("G", "grip key per family", PhaseGrips),
+                ("P", "spear and atgeir: which end leads", PhaseSpearEnds),
                 ("H", "swap key, promotion, stow and draw, tools", PhaseHandsKeys),
                 ("R", "rules changed while holding things", PhaseRules),
                 ("B", "doors and chests with a build tool out", PhaseBuildUse),

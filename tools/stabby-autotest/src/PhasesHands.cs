@@ -27,6 +27,26 @@ namespace StabbyAutoTest
             List<string> patched = PatchedBy(ModGuid);
             Check(patched.Count > 0, "the mod's Harmony patches are applied", $"{patched.Count} methods: {string.Join(", ", patched)}");
 
+            // A patch class that throws in PatchAll stops the ones after it and the plugin's own start, before the driver
+            // listens for errors: every [HarmonyPatch] class must have its target patched, and the plugin must say Active.
+            Assembly modAsm = Chainloader.PluginInfos[ModGuid].Instance.GetType().Assembly;
+            var unpatched = new List<string>();
+            int classes = 0;
+            foreach (Type t in modAsm.GetTypes())
+            {
+                List<HarmonyMethod> attrs = HarmonyMethodExtensions.GetFromType(t);
+                if (attrs == null || attrs.Count == 0) continue;
+                HarmonyMethod target = HarmonyMethod.Merge(attrs);
+                if (target.declaringType == null || target.methodName == null) continue;
+                classes++;
+                string name = target.declaringType.Name + "." + target.methodName;
+                if (!patched.Contains(name)) unpatched.Add($"{t.Name} -> {name}");
+            }
+            Check(classes > 0 && unpatched.Count == 0, "every patch class of the mod is applied",
+                $"{classes - unpatched.Count} of {classes} applied" + (unpatched.Count > 0 ? "; unpatched: " + string.Join(", ", unpatched) : ""));
+            object active = modAsm.GetType("StabbyMcStabface.Plugin")?.GetProperty("Active", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(null);
+            Check(active is bool b && b, "the mod finished starting (Plugin.Active)", $"Active = {active ?? "not found"}");
+
             var defaults = new (string key, object want)[]
             {
                 ("Lock Configuration", true), ("Dual Wield", true), ("Dual Wield Two Handed", true),

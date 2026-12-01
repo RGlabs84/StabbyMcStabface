@@ -23,16 +23,15 @@ Every move is a vanilla move, borrowed from a vanilla weapon. Every trade-off is
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | FIRST BLOOD | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | POINT FIRST | 8b1e1e}}
 
-**The first release: a whole new way to fill your hands.**
+**Polearms now lead with the right end.**
 
 | You | It |
 |---|---|
-| **equip a second melee weapon** | goes to your off hand |
-| **press I** | switches between one-hand and two-hand grip |
-| **press Left Alt** | swaps the two weapons |
-| **pull out the hammer** | still lets you open doors |
+| **hold a spear in two hands** | swings point first, both hands on the shaft |
+| **hold an atgeir in one hand** | swings blade first, alone or beside a shield, torch or bomb |
+| **watch another player do it** | looks the same on your screen |
 
 ---
 

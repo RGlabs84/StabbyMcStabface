@@ -140,6 +140,9 @@ Defaults from `StabbyConfig.cs`. Every value is the server's, 0.1 to 5, where 1.
   for the melee, two-handed, atgeir and tool (knives, bombs) back slots, so two stowed weapons do not sit inside each other. A stowed off-hand knife or bomb hangs on the other hip.
 - **D8.2** Other players see the off-hand item, the pose and the attack animations.
 - **D8.3** An off-hand weapon cuts the swing trail as the main-hand weapon does, for every player who sees it.
+- **D8.4** A spear held in two hands (atgeir pose) and an atgeir held in one hand (alone, with a bomb, beside a shield or
+  torch) are turned end for end in the hand, so the point leads the borrowed swings, for every player who sees them. A
+  spear in one hand and an atgeir in two hands sit as in vanilla, and so does either one in a pair.
 
 ## 9. Use while building
 

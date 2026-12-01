@@ -415,5 +415,286 @@ namespace StabbyAutoTest
             CheckHands("weapon put away: the bomb moves to the right hand", b2, null, sword);
             yield return Throw("bomb in the right hand (primary, vanilla)", null, b2, false);
         }
+
+        // ------------------------------------------------------------------------------------------ P: which end leads
+
+        static Quaternion? RightModelRotation()
+        {
+            GameObject m = P.m_visEquipment.m_rightItemInstance;
+            return m ? m.transform.localRotation : (Quaternion?)null;
+        }
+
+        static string Angle(Quaternion? a, Quaternion? b) =>
+            a.HasValue && b.HasValue ? F(Quaternion.Angle(a.Value, b.Value)) + " deg" : "no model";
+
+        // a spear in two hands is also laid on the atgeir's line, so its turn is half a circle give or take that lean
+        static bool Turned(Quaternion? rest, Quaternion? now) =>
+            rest.HasValue && now.HasValue && Quaternion.Angle(rest.Value, now.Value) > 150f;
+
+        static bool AsPlaced(Quaternion? rest, Quaternion? now) =>
+            rest.HasValue && now.HasValue && Quaternion.Angle(rest.Value, now.Value) < 1f;
+
+        static Vector3? RightModelPosition()
+        {
+            GameObject m = P.m_visEquipment.m_rightItemInstance;
+            return m ? m.transform.localPosition : (Vector3?)null;
+        }
+
+        // the right-hand model's shaft, measured by the mod's own line fit (Shaft.cs, compiled into this driver too)
+        static GameObject shaftModel;
+        static Vector3 shaftCentre, shaftAxis;
+        static float shaftLength;
+        static string shaftHow = "";
+
+        static bool MeasureShaft()
+        {
+            GameObject m = P.m_visEquipment.m_rightItemInstance;
+            if (!m) return false;
+            if (m == shaftModel) return true;
+            if (!StabbyMcStabface.Shaft.Of(m, m.transform, out shaftCentre, out shaftAxis, out shaftLength, out shaftHow)) return false;
+            shaftModel = m;
+            return true;
+        }
+
+        /// <summary>The right-hand model's shaft as a world segment, end to end.</summary>
+        static bool Shaft(out Vector3 a, out Vector3 b)
+        {
+            a = b = Vector3.zero;
+            if (!MeasureShaft()) return false;
+            Transform root = shaftModel.transform;
+            a = root.TransformPoint(shaftCentre - shaftAxis * shaftLength / 2f);
+            b = root.TransformPoint(shaftCentre + shaftAxis * shaftLength / 2f);
+            return true;
+        }
+
+        /// <summary>The held shaft as a line in the main hand's space (where the game attaches it): a point on it and its way.</summary>
+        static bool HandLine(out Vector3 point, out Vector3 dir)
+        {
+            point = dir = Vector3.zero;
+            Transform hand = P.m_visEquipment.m_rightHand;
+            if (!hand || !Shaft(out Vector3 a, out Vector3 b)) return false;
+            point = hand.InverseTransformPoint((a + b) / 2f);
+            dir = hand.InverseTransformDirection(b - a).normalized;
+            return true;
+        }
+
+        /// <summary>How far the off hand is from the held shaft, in metres (-1: nothing to measure).</summary>
+        static float OffHandGap()
+        {
+            Transform hand = P.m_visEquipment.m_leftHand;
+            if (!hand || !Shaft(out Vector3 a, out Vector3 b)) return -1f;
+            Vector3 ab = b - a;
+            float t = Mathf.Clamp01(Vector3.Dot(hand.position - a, ab) / ab.sqrMagnitude);
+            return Vector3.Distance(hand.position, a + t * ab);
+        }
+
+        /// <summary>How far the shaft reaches in front of the main hand, along the way the player faces, in metres.</summary>
+        static float Reach()
+        {
+            Transform hand = P.m_visEquipment.m_rightHand;
+            if (!hand || !Shaft(out Vector3 a, out Vector3 b)) return -1f;
+            Vector3 fwd = P.transform.forward;
+            return Mathf.Max(Vector3.Dot(a - hand.position, fwd), Vector3.Dot(b - hand.position, fwd));
+        }
+
+        const float OnShaft = 0.08f;   // an off hand this close to the shaft line is holding it
+        static bool gapSampling;
+        static float gapMax;
+        static int gapSamples, gapNear;
+
+        IEnumerator SampleGap()
+        {
+            while (gapSampling)
+            {
+                float g = OffHandGap();
+                if (g >= 0f) { gapSamples++; if (g <= OnShaft) gapNear++; if (g > gapMax) gapMax = g; }
+                yield return null;
+            }
+        }
+
+        /// <summary>Swings while measuring the off hand's distance from the shaft every frame:
+        /// [0] the largest, [1] frames measured, [2] the share of frames with the hand on the shaft.</summary>
+        IEnumerator SwingsMeasured(int count, List<SwingRec> got, string shotName, float[] gap)
+        {
+            gapMax = 0f; gapSamples = 0; gapNear = 0; gapSampling = true;
+            StartCoroutine(SampleGap());
+            yield return Swings(false, count, got, shotName);
+            gapSampling = false;
+            yield return null;
+            gap[0] = gapSamples > 0 ? gapMax : -1f;
+            gap[1] = gapSamples;
+            gap[2] = gapSamples > 0 ? (float)gapNear / gapSamples : -1f;
+        }
+
+        /// <summary>
+        /// D8.4: a spear in two hands borrows the atgeir's moves and is turned end for end in the hand so the point leads.
+        /// The turn is checked by numbers; whether the point now leads is judged from the hit screenshots (spear_*,
+        /// atgeir_*), which a person must look at. The atgeir in one hand (the spear's moves) is shot for the same look.
+        /// </summary>
+        IEnumerator PhaseSpearEnds()
+        {
+            KeyCode gripKey = Get<KeyCode>("Grip Toggle");
+            var got = new List<SwingRec>();
+            MakeTarget();
+
+            // references: the two vanilla weapons swinging their own moves; the iron atgeir is the oracle for where the off
+            // hand and the head sit in the moves a two-handed spear borrows
+            float atgeirIdleGap = -1f, atgeirReach = -1f;
+            var atgeirSwingGap = new float[3];
+            bool atgeirLine = false;
+            Vector3 atgeirPoint = Vector3.zero, atgeirDir = Vector3.zero;
+            foreach (string vanilla in new[] { "AtgeirIron", "SpearBronze" })
+            {
+                yield return Reset();
+                var v = Give(vanilla);
+                yield return Equip(v);
+                yield return Sec(0.8f);
+                if (vanilla == "AtgeirIron")
+                {
+                    atgeirIdleGap = OffHandGap();
+                    atgeirReach = Reach();
+                    atgeirLine = HandLine(out atgeirPoint, out atgeirDir);
+                    Note("[D8.4] iron atgeir (vanilla): shaft measured", $"{F(shaftLength)} m long, {shaftHow}");
+                    yield return SwingsMeasured(3, got, $"ends_{vanilla}_vanilla", atgeirSwingGap);
+                }
+                else
+                {
+                    if (MeasureShaft()) Note("[D8.4] bronze spear: shaft measured", $"{F(shaftLength)} m long, {shaftHow}");
+                    yield return Swings(false, 2, got, $"ends_{vanilla}_vanilla");
+                }
+            }
+            Note("[D8.4] iron atgeir (vanilla): off hand to shaft",
+                $"standing {F(atgeirIdleGap)} m; over {atgeirSwingGap[1]} frames of 3 swings the hand is on the shaft (within {F(OnShaft)} m) " +
+                $"in {F(100f * atgeirSwingGap[2])}% of them, at most {F(atgeirSwingGap[0])} m off; head {F(atgeirReach)} m in front of the hand");
+
+            yield return Reset();
+            var spear = Give("SpearBronze");
+            yield return Equip(spear);
+            yield return Sec(0.8f);
+            Quaternion? rest = RightModelRotation();
+            Vector3? restPos = RightModelPosition();
+            if (!Ready("[D8.4] spear in the right hand", P.m_rightItem == spear && rest.HasValue)) yield break;
+
+            yield return PressKey(gripKey);
+            yield return Sec(0.8f);
+            Quaternion? twoHands = RightModelRotation();
+            int zdoState = P.m_nview.GetZDO().GetInt(438569 + ZSyncAnimation.GetHash("statei"));
+            Check(Grip(spear) == "2" && Statei == (int)ItemDrop.ItemData.AnimationState.Atgeir && Turned(rest, twoHands),
+                "[D8.4] spear in two hands: the model is turned end for end",
+                $"grip {Grip(spear)}, pose {State(Statei)}, turned {Angle(rest, twoHands)} from where the game placed it");
+            Check(zdoState == (int)ItemDrop.ItemData.AnimationState.Atgeir,
+                "[D8.4] spear in two hands: the pose the turn follows is on the player's ZDO (what other players read)",
+                $"ZDO statei {State(zdoState)}");
+            float spearIdleGap = OffHandGap(), spearReach = Reach();
+            Check(spearIdleGap >= 0f && atgeirIdleGap >= 0f && spearIdleGap <= atgeirIdleGap + 0.05f,
+                "[D8.4] spear in two hands, standing: the off hand is on the shaft (as on the iron atgeir's, within 5 cm)",
+                $"off hand {F(spearIdleGap)} m from the spear's shaft; the atgeir's {F(atgeirIdleGap)} m");
+            Check(spearReach >= 0f && atgeirReach >= 0f && spearReach >= 0.6f * atgeirReach,
+                "[D8.4] spear in two hands, standing: the head reaches out in front of the hand (at least 60% of the iron atgeir's reach)",
+                $"spear {F(spearReach)} m in front of the hand; the atgeir {F(atgeirReach)} m");
+            if (HandLine(out Vector3 spearPoint, out Vector3 spearDir) && atgeirLine)
+            {
+                float lean = Vector3.Angle(spearDir, atgeirDir);
+                lean = Mathf.Min(lean, 180f - lean);
+                Vector3 off = atgeirPoint - spearPoint;
+                float apart = (off - Vector3.Dot(off, spearDir) * spearDir).magnitude;
+                Check(lean < 3f && apart < 0.02f,
+                    "[D8.4] spear in two hands: its shaft lies on the iron atgeir's line in the hand (within 3 deg and 2 cm)",
+                    $"{F(lean)} deg and {F(apart)} m off the atgeir's line; spear {shaftHow}");
+            }
+            else NotAssessed("[D8.4] spear in two hands: its shaft lies on the iron atgeir's line in the hand", "a shaft could not be measured");
+            yield return Shot("ends_spear_2h_side", 90f);
+            yield return Shot("ends_spear_2h_front", 0f);
+            var spearSwingGap = new float[3];
+            yield return SwingsMeasured(3, got, "ends_spear_2h", spearSwingGap);
+            Check(spearSwingGap[2] >= 0f && atgeirSwingGap[2] >= 0f && spearSwingGap[2] >= atgeirSwingGap[2] - 0.05f,
+                $"[D8.4] spear in two hands: through its swings the off hand is on the shaft as often as on the iron atgeir's (within 5 points)",
+                $"on the shaft (within {F(OnShaft)} m) in {F(100f * spearSwingGap[2])}% of {spearSwingGap[1]} frames, at most {F(spearSwingGap[0])} m off; " +
+                $"the atgeir {F(100f * atgeirSwingGap[2])}%, at most {F(atgeirSwingGap[0])} m");
+            Quaternion? afterSwing = RightModelRotation();
+            Check(Turned(rest, afterSwing) && got.Count > 0, "[D8.4] spear in two hands: still turned after its swings",
+                $"{got.Count} attack(s); turned {Angle(rest, afterSwing)}");
+
+            yield return PressKey(gripKey);
+            yield return Sec(0.5f);
+            Quaternion? back = RightModelRotation();
+            Vector3? backPos = RightModelPosition();
+            float moved = restPos.HasValue && backPos.HasValue ? Vector3.Distance(restPos.Value, backPos.Value) : -1f;
+            Check(Grip(spear) == "native" && AsPlaced(rest, back) && moved >= 0f && moved < 0.001f,
+                "[D8.4] spear back in one hand: the model is as the game placed it",
+                $"grip {Grip(spear)}, pose {State(Statei)}, {Angle(rest, back)} and {F(moved)} m from the game's placement");
+
+            var shield = Give("ShieldWood");
+            yield return Equip(shield);
+            yield return Sec(0.5f);
+            Quaternion? withShield = RightModelRotation();
+            if (Ready("[D8.4] spear beside a shield", InHands(spear, shield)))
+                Check(AsPlaced(rest, withShield), "[D8.4] spear beside a shield: not turned",
+                    $"pose {State(Statei)}, {Angle(rest, withShield)} from the game's placement");
+
+            yield return Reset();
+            spear = Give("SpearBronze");
+            var sword = Give("SwordBronze");
+            yield return Equip(spear, sword);
+            yield return Sec(0.5f);
+            Quaternion? inPair = RightModelRotation();
+            if (Ready("[D8.4] spear in a pair", InHands(spear, sword)))
+                Check(AsPlaced(rest, inPair), "[D8.4] spear in a pair: not turned",
+                    $"pose {State(Statei)}, {Angle(rest, inPair)} from the game's placement");
+
+            // the other way round: an atgeir in one hand borrows the bronze spear's stab
+            yield return Reset();
+            var atgeir = Give("AtgeirBronze");
+            yield return Equip(atgeir);
+            yield return Sec(0.8f);
+            Quaternion? atgeirRest = RightModelRotation();
+            if (Ready("[D8.4] atgeir in the right hand", P.m_rightItem == atgeir && atgeirRest.HasValue))
+            {
+                Check(Statei == (int)ItemDrop.ItemData.AnimationState.Atgeir && AsPlaced(atgeirRest, RightModelRotation()),
+                    "[D8.4] atgeir in two hands (its own grip): not turned", $"pose {State(Statei)}");
+                yield return Shot("ends_atgeir_vanilla_side", 90f);
+
+                yield return PressKey(gripKey);
+                yield return Sec(0.8f);
+                Quaternion? oneHand = RightModelRotation();
+                Check(Grip(atgeir) == "1" && Statei == (int)ItemDrop.ItemData.AnimationState.OneHanded && Turned(atgeirRest, oneHand),
+                    "[D8.4] atgeir in one hand: the model is turned end for end",
+                    $"grip {Grip(atgeir)}, pose {State(Statei)}, turned {Angle(atgeirRest, oneHand)} from where the game placed it");
+                yield return Shot("ends_atgeir_1h_side", 90f);
+                yield return Shot("ends_atgeir_1h_front", 0f);
+                yield return Swings(false, 2, got, "ends_atgeir_1h");
+                Check(Turned(atgeirRest, RightModelRotation()) && got.Count > 0, "[D8.4] atgeir in one hand: still turned after its swings",
+                    $"{got.Count} attack(s); turned {Angle(atgeirRest, RightModelRotation())}");
+
+                var buckler = Give("ShieldWood");
+                yield return Equip(buckler);
+                yield return Sec(0.5f);
+                if (Ready("[D8.4] atgeir in one hand beside a shield", InHands(atgeir, buckler)))
+                {
+                    Check(Turned(atgeirRest, RightModelRotation()), "[D8.4] atgeir in one hand beside a shield: turned",
+                        $"pose {State(Statei)}, turned {Angle(atgeirRest, RightModelRotation())}");
+                    yield return Swings(false, 1, got, "ends_atgeir_1h_shield");
+                }
+
+                yield return Reset();
+                atgeir = Give("AtgeirBronze");
+                var mace = Give("MaceBronze");
+                yield return Equip(atgeir, mace);
+                yield return Sec(0.5f);
+                if (Ready("[D8.4] atgeir in a pair", InHands(atgeir, mace)))
+                    Check(AsPlaced(atgeirRest, RightModelRotation()), "[D8.4] atgeir in a pair: not turned",
+                        $"pose {State(Statei)}, {Angle(atgeirRest, RightModelRotation())} from the game's placement");
+            }
+
+            // vanilla standing poses, to compare with the turned ones by eye
+            RemoveTarget();
+            yield return Reset();
+            var plainSpear = Give("SpearBronze");
+            yield return Equip(plainSpear);
+            yield return Sec(0.8f);
+            yield return Shot("ends_SpearBronze_vanilla_side", 90f);
+            Note("[D8.4] which end leads", "judged by eye: img/ends_spear_2h_* against img/ends_AtgeirIron_vanilla_* and " +
+                 "img/ends_atgeir_vanilla_side; img/ends_atgeir_1h_* against img/ends_SpearBronze_vanilla_*");
+        }
     }
 }

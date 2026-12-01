@@ -38,6 +38,9 @@ namespace StabbyMcStabface
 
         internal static bool HasTwoHandedDonor(Family family) => TwoHanded.ContainsKey(family);
 
+        /// <summary>The prefab whose primary attack a weapon of this family borrows in two hands.</summary>
+        internal static string TwoHandedPrimary(Family family) => TwoHanded.TryGetValue(family, out Moves moves) ? moves.Primary : null;
+
         internal static ItemDrop.ItemData.SharedData Get(string prefabName)
         {
             if (ObjectDB.instance == null) return null;

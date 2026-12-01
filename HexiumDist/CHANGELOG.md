@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1
+
+Built against Valheim 1.0.32 (network version 42). Update the server and every player together, as always.
+
+### Fixed
+- **A spear held in two hands swung butt first.** It is now turned in the hand so the point leads, with both hands on the
+  shaft and the head out in front, as on an atgeir.
+- **An atgeir held in one hand swung butt first** (alone, with a bomb, beside a shield or a torch). It is now turned so
+  the blade leads.
+- Other players see the turned weapon too. A spear in one hand, an atgeir in two hands, and either one in a pair look as
+  in vanilla.
+- Only the look changed: where a swing hits was already decided by the attack, not by the model.
+
 ## 0.1.0
 
 First release. Built against Valheim 1.0.31 (network version 42) and BepInExPack for Valheim 5.4.2360.
