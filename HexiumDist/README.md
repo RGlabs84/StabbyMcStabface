@@ -3,7 +3,7 @@
 # 🗡️ StabbyMcStabface
 
 ![ᛏ STABBYMCSTABFACE · A WEAPON IN EVERY HAND](https://img.shields.io/badge/STABBYMCSTABFACE-A_WEAPON_IN_EVERY_HAND-a04a12?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxM1YxTTEgNUw1IDFMOSA1IiBmaWxsPSJub25lIiBzdHJva2U9IiNjYTliN2MiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D)
-![VERSION · 0.1.1](https://img.shields.io/badge/VERSION-0.1.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.1.2](https://img.shields.io/badge/VERSION-0.1.2-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![CLIENT + SERVER · REQUIRED ON BOTH](https://img.shields.io/badge/CLIENT_%2B_SERVER-REQUIRED_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | ⚔️ **Any two** | 🤲 **I** | 💣 **Off hand** | 🔒 **Locked** |
@@ -20,12 +20,21 @@ Every move is a vanilla move, borrowed from a vanilla weapon. Every trade-off is
 
 ---
 
-![ᛞ NEW IN 0.1.1 · POINT FIRST](https://img.shields.io/badge/NEW_IN_0.1.1-POINT_FIRST-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.1.2 · STABBY SPEAKS YOUR TONGUE](https://img.shields.io/badge/NEW_IN_0.1.2-STABBY_SPEAKS_YOUR_TONGUE-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
-**Polearms now lead with the right end.**
+**What the mod says on screen now follows your game language: the grip message and the "can't be held" refusal.**
 
-| You | It |
+| Language | |
 |---|---|
+| 🇬🇧 **English** | the source text |
+| 🇩🇪 German · 🇫🇷 French · 🇪🇸 Spanish · 🇧🇷 Portuguese (Brazil) · 🇷🇺 Russian · 🇵🇱 Polish | ⚠️ machine-translated |
+| 🇨🇳 Chinese (Simplified) · 🇰🇷 Korean · 🇯🇵 Japanese | ⚠️ machine-translated |
+
+⚠️ **The nine translations are machine translations**, a starting point until native speakers correct them. Anything not translated shows in English. The setting names stay in English, so every server's config file keeps working.
+
+🔹 Still here from 0.1.1: a spear in two hands and an atgeir in one hand lead with the point.
+
+---|---|
 | **hold a spear in two hands** | swings point first, both hands on the shaft |
 | **hold an atgeir in one hand** | swings blade first, alone or beside a shield, torch or bomb |
 | **watch another player do it** | looks the same on your screen |
@@ -204,6 +213,17 @@ Equip the shield: it replaces the off-hand weapon or bomb and your main weapon s
 <summary>🛠️ <b>Keep a weapon exactly vanilla</b></summary>
 
 Add its prefab name to `Excluded Items` (comma separated). It takes no part in dual wielding or grip changes. Works for modded weapons too.
+
+</details>
+
+<details>
+<summary>🌐 <b>Fix a word, or add your language</b></summary>
+
+1. Open `BepInEx/config/StabbyMcStabface/Translations/`. The mod keeps the current English there as `TEMPLATE-English.json`.
+2. Make a folder named after Valheim's language, such as `German`, `Swedish` or `Portuguese_Brazilian`, and put a `.json` file in it with the lines you want to change.
+3. Restart the game. Your lines win over the built-in ones; every line you leave out stays as it was.
+
+A file the mod cannot read is skipped with a warning in the log, never an error.
 
 </details>
 

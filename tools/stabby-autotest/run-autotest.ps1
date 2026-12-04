@@ -66,6 +66,11 @@ New-Item -ItemType Directory -Force "$Game\BepInEx\config", "$Game\BepInEx\plugi
 Copy-Item "$bp\BepInEx\core" "$Game\BepInEx\" -Recurse -Force
 Copy-Item "$bp\BepInEx\config\BepInEx.cfg" "$Game\BepInEx\config\" -Force
 Copy-Item $ModDll "$Game\BepInEx\plugins\Wubarrk-StabbyMcStabface\" -Force
+# 9L (phase Z): a player's override (one real key + one unknown) and a broken file the mod must skip with a warning
+$tr = "$Game\BepInEx\config\StabbyMcStabface\Translations"
+New-Item -ItemType Directory -Force "$tr\Swedish", "$tr\French" | Out-Null
+[IO.File]::WriteAllText("$tr\Swedish\test.json", "{`n  `"stabby_grip_two`": `"Tv$([char]0xE5)handsgrepp`",`n  `"stabby_no_such_key`": `"x`"`n}`n", (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText("$tr\French\broken.json", "{ `"stabby_grip_two`": `"cass$([char]0xE9)`"", (New-Object Text.UTF8Encoding $false))
 Copy-Item $DriverDll "$Game\BepInEx\plugins\StabbyAutoTest\" -Force
 Get-ChildItem "$Game\BepInEx\plugins" -Recurse -Filter *.dll | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm MD5).Hash)  $($_.Name)" } |
     Set-Content "$Results\dlls.md5" -Encoding utf8
@@ -81,6 +86,7 @@ $env:STABBY_AUTOTEST_OUT = $out
 $env:STABBY_AUTOTEST_MODE = "sp"
 $env:STABBY_AUTOTEST_TIMEOUT = "$Timeout"
 $env:STABBY_AUTOTEST_SAVEDIR = $Saves
+$env:STABBY_AUTOTEST_TRANSLATIONS = "$Mod\Translations"
 $env:SteamAppId = "892970"
 if ($Only) { $env:STABBY_AUTOTEST_ONLY = $Only } else { Remove-Item Env:STABBY_AUTOTEST_ONLY -ErrorAction SilentlyContinue }
 

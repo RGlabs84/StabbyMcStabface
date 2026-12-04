@@ -68,6 +68,8 @@ Words used here: **main hand** is the right hand, **off hand** is the left. A **
 - **D4.2** Going to two hands puts the off-hand item (weapon, shield, torch or throwable) back into the inventory.
 - **D4.3** A grip the weapon or the server does not allow is refused with a centre message ("That can't be held in one hand"
   or "That can't be held in two hands"). A change shows "One-handed grip" or "Two-handed grip" at the top left.
+  Since 0.1.2 these four messages follow the game language (9L: English + 9 built in, overrides in
+  `BepInEx/config/StabbyMcStabface/Translations/`); a language that lacks a word shows the English.
 - **D4.4** Knives cannot be held two-handed. Pickaxes (if removed from the excluded list) have no other grip.
 - **D4.5** A grip that differs from the weapon's vanilla one is stored on the item (`stabby.grip`) and travels with it in the
   character save.

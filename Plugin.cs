@@ -13,7 +13,7 @@ namespace StabbyMcStabface
     {
         public const string Guid = "wubarrk.stabbymcstabface";
         public const string Name = "StabbyMcStabface";
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
 
         internal const string DualWielderGuid = "RustyMods.DualWielder";
 
@@ -42,6 +42,7 @@ namespace StabbyMcStabface
             _harmony.PatchAll(typeof(Plugin).Assembly);
             // bind the private game members now, so a renamed one fails at start (and on a server) rather than mid-fight
             RuntimeHelpers.RunClassConstructor(typeof(Refs).TypeHandle);
+            StabbyLocalization.Setup();     // after PatchAll, so every later language switch gets the words too
             StabbyConfig.HandRulesChanged += Patches.Hands.MarkRulesChanged;
             Active = true;
             Log.LogInfo($"{Name} {Version} loaded");

@@ -23,12 +23,21 @@ Every move is a vanilla move, borrowed from a vanilla weapon. Every trade-off is
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | POINT FIRST | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | STABBY SPEAKS YOUR TONGUE | 8b1e1e}}
 
-**Polearms now lead with the right end.**
+**What the mod says on screen now follows your game language: the grip message and the "can't be held" refusal.**
 
-| You | It |
+| Language | |
 |---|---|
+| 🇬🇧 **English** | the source text |
+| 🇩🇪 German · 🇫🇷 French · 🇪🇸 Spanish · 🇧🇷 Portuguese (Brazil) · 🇷🇺 Russian · 🇵🇱 Polish | ⚠️ machine-translated |
+| 🇨🇳 Chinese (Simplified) · 🇰🇷 Korean · 🇯🇵 Japanese | ⚠️ machine-translated |
+
+⚠️ **The nine translations are machine translations**, a starting point until native speakers correct them. Anything not translated shows in English. The setting names stay in English, so every server's config file keeps working.
+
+🔹 Still here from 0.1.1: a spear in two hands and an atgeir in one hand lead with the point.
+
+---|---|
 | **hold a spear in two hands** | swings point first, both hands on the shaft |
 | **hold an atgeir in one hand** | swings blade first, alone or beside a shield, torch or bomb |
 | **watch another player do it** | looks the same on your screen |
@@ -184,6 +193,17 @@ Equip the shield: it replaces the off-hand weapon or bomb and your main weapon s
 <summary>🛠️ <b>Keep a weapon exactly vanilla</b></summary>
 
 Add its prefab name to {{key Excluded Items}} (comma separated). It takes no part in dual wielding or grip changes. Works for modded weapons too.
+
+</details>
+
+<details>
+<summary>🌐 <b>Fix a word, or add your language</b></summary>
+
+1. Open `BepInEx/config/StabbyMcStabface/Translations/`. The mod keeps the current English there as `TEMPLATE-English.json`.
+2. Make a folder named after Valheim's language, such as `German`, `Swedish` or `Portuguese_Brazilian`, and put a `.json` file in it with the lines you want to change.
+3. Restart the game. Your lines win over the built-in ones; every line you leave out stays as it was.
+
+A file the mod cannot read is skipped with a warning in the log, never an error.
 
 </details>
 

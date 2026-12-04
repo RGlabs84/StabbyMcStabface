@@ -38,7 +38,7 @@ namespace StabbyMcStabface.Patches
             int hands = Grip.EffectiveHands(right, left) == 1 ? 2 : 1;
             if (!Grip.CanHoldWith(right, hands))
             {
-                player.Message(MessageHud.MessageType.Center, hands == 2 ? "That can't be held in two hands" : "That can't be held in one hand");
+                player.Message(MessageHud.MessageType.Center, hands == 2 ? StabbyText.RefuseTwo : StabbyText.RefuseOne);
                 return;
             }
 
@@ -46,7 +46,7 @@ namespace StabbyMcStabface.Patches
             if (hands == 2 && left != null) player.UnequipItem(left, triggerEquipEffects: false);
             Refs.SetupEquipment(player);
             Refs.TriggerEquipEffect(player, right);
-            player.Message(MessageHud.MessageType.TopLeft, hands == 2 ? "Two-handed grip" : "One-handed grip");
+            player.Message(MessageHud.MessageType.TopLeft, hands == 2 ? StabbyText.GripTwo : StabbyText.GripOne);
         }
 
         /// <summary>The two dual-wielded weapons change places.</summary>

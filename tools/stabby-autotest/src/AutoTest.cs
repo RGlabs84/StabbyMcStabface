@@ -227,6 +227,7 @@ namespace StabbyAutoTest
             catch (Exception ex) { Result("FAIL", "phase setup", ex.ToString()); }
             if (e != null) yield return StartCoroutine(Flat(e, "phase " + name));
             ReleaseInputs();
+            RestoreLanguage();     // phase Z switches languages; never leave a later phase in German
             if (ZNetScene.instance != null) RemoveTarget();
             InvariantReport();
             ReportErrors(mark, "log during phase " + name);

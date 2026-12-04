@@ -4,7 +4,7 @@
     <TargetFramework>net48</TargetFramework>
     <AssemblyName>StabbyMcStabface</AssemblyName>
     <RootNamespace>StabbyMcStabface</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <Deterministic>true</Deterministic>
@@ -40,6 +40,11 @@
     <Reference Include="UnityEngine.UI"><HintPath>$(LibsTools)/UnityEngine.UI.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="Unity.TextMeshPro"><HintPath>$(LibsTools)/Unity.TextMeshPro.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="netstandard"><HintPath>$(LibsTools)/netstandard.dll</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 0.1.2 (9L): Translations/<Language>/stabbymcstabface.json, read by StabbyLocalization (English is the source). -->
+    <EmbeddedResource Include="Translations\**\stabbymcstabface.json" LogicalName="StabbyMcStabface.Translations.$([System.String]::Copy('%(RecursiveDir)').Replace('\','').Replace('/','')).json" />
   </ItemGroup>
 
   <Target Name="CheckLibsTools" BeforeTargets="ResolveAssemblyReferences">

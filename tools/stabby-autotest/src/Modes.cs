@@ -89,6 +89,7 @@ namespace StabbyAutoTest
                 ("Q", "claims: spear pairs, moves kept in the main hand, penalties", PhaseClaimsCombat),
                 ("S", "claims: radial menu, skill and reload, monsters", PhaseClaimsWorld),
                 ("I", "claims: synced values and swing trails", PhaseClaimsSeen),
+                ("Z", "9L: every message in every shipped language", PhaseLanguages),
                 ("L", "relog", PhaseRelog),
                 ("D", "death", PhaseDeath),
                 // relogs of its own, last: a failure to come back cannot hide anything

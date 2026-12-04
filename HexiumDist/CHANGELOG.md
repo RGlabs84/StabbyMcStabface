@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2
+
+Built against Valheim 1.0.32 (network version 42). Update the server and every player together, as always.
+
+### Added
+- **Your game language.** The grip messages ("One-handed grip", "Two-handed grip") and the refusals ("That can't be held
+  in one hand / in two hands") now show in the language the game is set to. Built in: English, German, French, Spanish,
+  Portuguese (Brazil), Russian, Polish, Chinese (Simplified), Korean and Japanese. **The nine non-English languages are
+  machine translations** until native speakers correct them; anything missing shows in English.
+- **Fix a word or add a language** without an update: put a `.json` file in
+  `BepInEx/config/StabbyMcStabface/Translations/<Language>/`. The current English is kept there as `TEMPLATE-English.json`.
+  A broken file is skipped with a warning.
+
+### Unchanged
+- Setting names and descriptions stay in English (they are the config file's keys). Nothing new travels between players.
+
 ## 0.1.1
 
 Built against Valheim 1.0.32 (network version 42). Update the server and every player together, as always.
